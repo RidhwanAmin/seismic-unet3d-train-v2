@@ -16,4 +16,5 @@ test_checking/
 
 test_evaluation.csv
 
+*.pkl
 *.ipynb
