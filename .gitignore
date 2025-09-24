@@ -16,7 +16,7 @@ test_checking/
 validation_test_plot/
 test_data/
 
-test_evaluation.csv
+*.csv
 
 *.pkl
 objs.pkl
