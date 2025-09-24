@@ -13,6 +13,8 @@ output_plot/
 logs/
 copy_synthetic_npy/
 test_checking/
+validation_test_plot/
+test_data/
 
 test_evaluation.csv
 
