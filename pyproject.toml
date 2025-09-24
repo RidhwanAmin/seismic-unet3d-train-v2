@@ -13,6 +13,7 @@ dependencies = [
     "pytorch-lightning>=2.5.5",
     "scikit-image>=0.25.2",
     "scikit-learn>=1.7.2",
+    "segyio>=1.9.13",
     "tensorboard>=2.20.0",
     "tensorboardx>=2.6.4",
     "torch>=2.8.0",

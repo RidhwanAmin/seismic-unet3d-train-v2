@@ -17,4 +17,6 @@ test_checking/
 test_evaluation.csv
 
 *.pkl
+objs.pkl
+efficient_trainer.pkl
 
