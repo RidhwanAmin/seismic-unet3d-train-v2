@@ -4,13 +4,33 @@ import random
 import torch
 from torch.nn import functional as F
 
-def randomCrop(data, size=(128, 128, 128)):
-    shape = np.array(data.shape)
+def randomCrop(data, size=(1009, 64, 64)):
+    if torch.is_tensor(data):
+        shape = torch.tensor(data.shape)
+    else:
+        shape = np.array(data.shape)
+    
+    size = torch.tensor(size) if torch.is_tensor(data) else np.array(size)
     lim = shape - size
-    w = random.randint(0, lim[0])
-    h = random.randint(0, lim[1])
-    c = random.randint(0, lim[2])
+    
+    # Handle cases where data is smaller than crop size
+    if torch.is_tensor(data):
+        if (lim < 0).any():
+            print(f"Warning: Data shape {data.shape} is smaller than crop size {size.tolist()}")
+            return data  # Return as is if smaller
+        w = random.randint(0, lim[0].item())
+        h = random.randint(0, lim[1].item())
+        c = random.randint(0, lim[2].item())
+    else:
+        if (lim < 0).any():
+            print(f"Warning: Data shape {data.shape} is smaller than crop size {size}")
+            return data  # Return as is if smaller
+        w = random.randint(0, lim[0])
+        h = random.randint(0, lim[1])
+        c = random.randint(0, lim[2])
+    
     return data[w:w + size[0], h:h + size[1], c:c + size[2]]
+
 
 
 def normalization(data):

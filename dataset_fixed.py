@@ -3,13 +3,16 @@
 Fixed dataset implementation that uses proper global normalization
 instead of per-sample normalization
 """
+import random
 import torch
 import numpy as np
 from torch.utils import data
-from utils import transform_seis
+from utils import transform_seis, randomCrop
 import os
 import glob
 from dataset import create_data_splits
+from torch.nn import functional as F
+
 
 class seis_dataset_fixed(data.Dataset):
     """
@@ -45,6 +48,20 @@ class seis_dataset_fixed(data.Dataset):
     def __getitem__(self, index):
         # load image
         transform_seis, gt_seis = self.load_seis(index)
+
+        if random.randint(0, 3) == 0:
+            # Ensure scaled dimensions are always >= crop size
+            min_scale = self.train_datashape
+            scale1 = random.randint(min_scale[0], min_scale[0] + 200)  # 1000 to 1200
+            scale2 = random.randint(min_scale[1], min_scale[1] + 64)   # 64 to 128
+            scale3 = random.randint(min_scale[2], min_scale[2] + 64)   # 64 to 128
+
+            transform_seis = F.interpolate(transform_seis[None, None], (scale1, scale2, scale3), mode='trilinear', align_corners=True)[0, 0]
+            transform_seis = randomCrop(transform_seis, self.train_datashape)
+
+            gt_seis = F.interpolate(gt_seis[None, None], (scale1, scale2, scale3), mode='trilinear', align_corners=True)[0, 0]
+            gt_seis = randomCrop(gt_seis, self.train_datashape)
+
         if len(transform_seis.shape) == 3:
             transform_seis = transform_seis[None]
         if len(gt_seis.shape) == 3:
@@ -55,8 +72,17 @@ class seis_dataset_fixed(data.Dataset):
     def load_mask(self):
         import task
         shape = [1]+self.train_datashape.tolist()
-        mask = task.slices_mask(shape)
-        return mask
+        #mask = task.slices_mask(shape)
+
+        mask_type = random.randint(0, 2) # 0=center, 1=slices, 2=mid
+        
+
+        if mask_type == 0:
+            return task.center_mask(shape)
+        elif mask_type == 1:
+            return task.slices_mask(shape)
+        else:  # mask_type == 2
+            return task.mid_mask(shape)
 
 def create_global_transformer(data_files, num_samples_for_fitting=10):
     """
